@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>Що за елемент?</title>
+<meta name="claude:search" content="Хімічна детективна гра українською: гравець визначає невідому речовину тестами (індикатори, кислота, полум’я, розчинність, реактиви), витрачаючи очки аналізу. Випадкові справи трьох рівнів, лічильники очок і спроб, анімована пробірка. Схожа на шкільну лабораторну гру-вікторину.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--b1:#6d28d9;--b2:#ec4899;--b3:#f59e0b;--gl:rgba(255,255,255,.18);--tx:#fff;--ac:#fde047;--ok:#4ade80;--bad:#fb7185;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--b1:#2e1065;--b2:#9d174d;--b3:#92400e;--gl:rgba(255,255,255,.12)}}
+:root[data-theme="dark"]{--b1:#2e1065;--b2:#9d174d;--b3:#92400e;--gl:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(135deg,var(--b1),var(--b2) 60%,var(--b3));color:var(--tx);font:600 15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;gap:10px;padding:12px;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{background:var(--gl);border-radius:999px;padding:7px 13px;backdrop-filter:blur(6px);white-space:nowrap}
+.pill b{color:var(--ac)}
+.bar{display:inline-block;width:70px;height:9px;background:rgba(0,0,0,.3);border-radius:9px;vertical-align:middle;margin-left:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ok);transition:width .5s,background .5s}
+.new{margin-left:auto;background:var(--ac);color:#3b0764;border-radius:999px;padding:9px 16px;font-weight:800;min-height:40px}
+.new:active,.t:active,.a:active{transform:scale(.95)}
+.case{font-size:17px;font-weight:800}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:18px;background:var(--gl);border-radius:24px;padding:10px;position:relative}
+.tube{width:90px;height:min(200px,100%);border:5px solid rgba(255,255,255,.85);border-top:0;border-radius:0 0 45px 45px;position:relative;overflow:hidden;background:rgba(255,255,255,.1);z-index:2}
+.tube.shake{animation:sh .45s}
+@keyframes sh{25%{transform:translateX(-8px) rotate(-4deg)}75%{transform:translateX(8px) rotate(4deg)}}
+.liq{position:absolute;left:0;right:0;bottom:0;height:55%;background:#d9f2ff;transition:background .7s,height .6s;opacity:.92}
+.ppt{position:absolute;left:0;right:0;bottom:0;height:0;transition:height 1s,background .5s;border-radius:0 0 40px 40px}
+.bub{position:absolute;bottom:0;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.85);animation:up 1.6s ease-in forwards}
+@keyframes up{to{transform:translateY(-170px);opacity:0}}
+.flame{position:absolute;bottom:6%;width:46px;height:70px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff,var(--fc) 60%,transparent 72%);filter:blur(1.5px);opacity:0;transform-origin:50% 100%;z-index:1;left:calc(50% - 23px);pointer-events:none}
+.flame.on{animation:fl 2.4s}
+@keyframes fl{0%{opacity:0;transform:scale(.3)}10%,85%{opacity:1}30%{transform:scale(1.1,1.2)}50%{transform:scale(.95,1.05)}70%{transform:scale(1.1,1.15)}100%{opacity:0;transform:scale(.6)}}
+.res{max-width:210px;font-size:18px;font-weight:800;min-height:3.9em;display:flex;align-items:center}
+.res.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.jr{display:flex;gap:6px;overflow-x:auto;min-height:30px;scrollbar-width:none}
+.jr span{background:var(--gl);border-radius:999px;padding:4px 10px;font-size:13px;white-space:nowrap;flex:none}
+.jr em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #fff8}
+.tests{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.t{background:var(--gl);border-radius:16px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;min-height:62px;transition:transform .1s,background .2s}
+.t:hover{background:rgba(255,255,255,.3)}
+.t span{font-size:22px}.t small{color:var(--ac);font-weight:800}
+.t:disabled,.a:disabled{opacity:.35;cursor:default}
+.ans{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.a{background:#fff;color:#4c1d95;border-radius:14px;padding:7px 12px;font-weight:800;font-size:14px;transition:transform .1s,background .3s}
+.a.x{background:var(--bad);color:#fff}
+.a.ok{background:var(--ok);color:#052e16}
+.end{position:fixed;inset:0;background:rgba(20,5,40,.78);display:none;align-items:center;justify-content:center;z-index:9;padding:20px;text-align:center}
+.end.on{display:flex}
+.end div{background:linear-gradient(135deg,var(--b1),var(--b2));border-radius:28px;padding:26px 28px;animation:pop .4s;max-width:340px}
+.end h2{margin:0 0 6px;font-size:30px}.end p{margin:4px 0 16px;font-size:17px}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);background:#fff;color:#4c1d95;padding:8px 16px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .3s;z-index:10;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-height:640px){.tube{height:140px}.t{min-height:52px}.t span{font-size:18px}}
+</style></head>
+<body>
+<div class="hud">
+<div class="pill">🔎 <b id="pts">0</b></div>
+<div class="pill">🧪<span class="bar"><i id="smp"></i></span></div>
+<div class="pill" id="try"></div>
+<div class="pill">🏆 <b id="tot">0</b></div>
+<button class="new" onclick="nc()">Нова справа</button>
+</div>
+<div class="case" id="case"></div>
+<div class="stage">
+<div class="tube" id="tube"><div class="liq" id="liq"></div><div class="ppt" id="ppt"></div></div>
+<div class="flame" id="flame"></div>
+<div class="res" id="res">Обери тест 👇</div>
+</div>
+<div class="jr" id="jr"></div>
+<div class="tests" id="tests"></div>
+<div class="ans" id="ans"></div>
+<div class="end" id="end"><div><h2 id="eh"></h2><p id="ep"></p><button class="new" style="margin:0" onclick="nc()">Нова справа</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=i=>document.getElementById(i);
+const FC={'жовте':'#fbbf24','фіолетове':'#a855f7','цегляно-червоне':'#ef4444','зелене':'#22c55e','жовто-зелене':'#a3e635'};
+const PC={'білий':'#f8fafc','жовтий':'#fde047','блакитний':'#7dd3fc','бурий':'#92400e'};
+const S=[
+{n:'Натрій хлорид',f:'NaCl',lk:'білі кристали',ph:'n',fl:'жовте',sol:1,ag:'білий'},
+{n:'Калій хлорид',f:'KCl',lk:'білі кристали',ph:'n',fl:'фіолетове',sol:1,ag:'білий'},
+{n:'Калій йодид',f:'KI',lk:'білі кристали',ph:'n',fl:'фіолетове',sol:1,ag:'жовтий'},
+{n:'Кальцій карбонат',f:'CaCO₃',lk:'білий порошок',ph:'n',fl:'цегляно-червоне',sol:0,hcl:1},
+{n:'Натрій карбонат',f:'Na₂CO₃',lk:'білий порошок',ph:'b',fl:'жовте',sol:1,hcl:1,ag:'білий',ba:'білий'},
+{n:'Натрій сульфат',f:'Na₂SO₄',lk:'білі кристали',ph:'n',fl:'жовте',sol:1,ba:'білий'},
+{n:'Натрій гідроксид',f:'NaOH',lk:'білі гранули',ph:'b',fl:'жовте',sol:1,ag:'бурий'},
+{n:'Купрум(II) сульфат',f:'CuSO₄',lk:'блакитні кристали',ph:'a',fl:'зелене',sol:1,col:'#38bdf8',ba:'білий',na:'блакитний'},
+{n:'Ферум(III) хлорид',f:'FeCl₃',lk:'жовто-бурі кристали',ph:'a',sol:1,col:'#f59e0b',ag:'білий',na:'бурий'},
+{n:'Кальцій хлорид',f:'CaCl₂',lk:'білі гранули',ph:'n',fl:'цегляно-червоне',sol:1,ag:'білий'},
+{n:'Барій хлорид',f:'BaCl₂',lk:'білі кристали',ph:'n',fl:'жовто-зелене',sol:1,ag:'білий'},
+{n:'Магній сульфат',f:'MgSO₄',lk:'білий порошок',ph:'n',sol:1,ba:'білий',na:'білий'},
+{n:'Цинк сульфат',f:'ZnSO₄',lk:'білі кристали',ph:'a',sol:1,ba:'білий',na:'білий'}];
+const E=[7,8,3,6,0,2],H=[0,1,5,9,10,11,12,4];
+const LV=[{n:'Легко',pts:60,k:4,c:'🟢'},{n:'Середньо',pts:50,k:6,c:'🟡'},{n:'Складно',pts:45,k:8,c:'🔴'}];
+const T=[['water','💧','Вода',3],['lit','🔴','Лакмус',5],['phe','🌸','Фенолфталеїн',5],['hcl','🫧','Кислота HCl',8],['fl','🔥','Полум’я',10],['ag','⚗️','AgNO₃',8],['ba','🧫','BaCl₂',8],['na','🟦','NaOH',8]];
+let G={},tot=0,n=0,last=-1,busy=0;
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1300)}
+function run(id,s){
+ const base=s.col||'#d9f2ff',no=['Без видимих змін',base,'',1];
+ if(id=='water')return s.sol?['Розчиняється'+(s.col?' · розчин забарвлений':''),base,'']:['Не розчиняється — осад на дні','#d9f2ff','p#f1f5f9'];
+ if(id=='lit'){if(!s.sol)return['Майже без змін','#c4b5fd',''];const m={a:['Червоніє — кисле середовище','#fb7185'],n:['Фіолетовий — нейтральне','#a78bfa'],b:['Синіє — лужне','#3b82f6']}[s.ph];return[m[0],m[1],'']}
+ if(id=='phe')return s.sol&&s.ph=='b'?['Малиновий — лужне середовище','#ec4899','']:['Безбарвний',base,''];
+ if(id=='hcl')return s.hcl?['Шипіння — виділяється газ',base,'g']:no;
+ if(id=='fl')return s.fl?['Полум’я: '+s.fl,base,'f'+FC[s.fl]]:['Полум’я без забарвлення',base,'',1];
+ const x=s[id];return x?['Утворюється '+x+' осад',base,'p'+PC[x]]:no}
+function hud(){$('pts').textContent=G.pts;$('tot').textContent=tot;const b=$('smp');b.style.width=Math.max(0,G.smp)+'%';b.style.background=G.smp>50?'var(--ok)':G.smp>25?'var(--ac)':'var(--bad)';$('try').innerHTML='🎯 '+'❤️'.repeat(G.tries)+'🖤'.repeat(2-G.tries);$('liq').style.height=(18+Math.max(0,G.smp)*.4)+'%';
+ [...document.querySelectorAll('.t')].forEach((e,i)=>e.disabled=G.over||G.pts<T[i][3])}
+function nc(){
+ n++;const l=Math.floor(Math.random()*3);let i;
+ do{i=l==0?E[Math.floor(Math.random()*E.length)]:l==1?Math.floor(Math.random()*S.length):H[Math.floor(Math.random()*H.length)]}while(i==last);last=i;
+ const pool=l==0?E:l==1?S.map((_,k)=>k):H;
+ const c=sh([i,...sh(pool.filter(k=>k!=i)).slice(0,LV[l].k-1)]);
+ G={i,s:S[i],l,c,pts:LV[l].pts,smp:100,tries:2,over:0};
+ $('case').textContent='Справа №'+n+' · '+LV[l].c+' '+LV[l].n+' · '+S[i].lk;
+ $('end').classList.remove('on');$('jr').innerHTML='';$('res').textContent='Обери тест 👇';
+ $('liq').style.background='#d9f2ff';$('ppt').style.height=0;
+ $('tests').innerHTML=T.map((t,k)=>`<button class="t" onclick="test(${k})"><span>${t[1]}</span>${t[2]}<small>−${t[3]}</small></button>`).join('');
+ $('ans').innerHTML=c.map(k=>`<button class="a" onclick="ans(${k},this)">${S[k].n}<br><small>${S[k].f}</small></button>`).join('');
+ hud()}
+function fx(r){
+ const liq=$('liq'),p=$('ppt');p.style.height=0;liq.style.background='#d9f2ff';
+ setTimeout(()=>{liq.style.background=r[1];const f=r[2];
+  if(f[0]=='p'){p.style.background=f.slice(1);p.style.height='38px'}
+  if(f=='g')for(let k=0;k<16;k++)setTimeout(()=>{const b=document.createElement('i');b.className='bub';b.style.left=(8+Math.random()*60)+'px';b.style.width=b.style.height=(4+Math.random()*8)+'px';$('tube').appendChild(b);setTimeout(()=>b.remove(),1700)},k*80);
+  if(f[0]=='f'){const fl=$('flame');fl.style.setProperty('--fc',f.slice(1));fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}
+ },120)}
+function test(k){
+ if(G.over)return;const t=T[k];if(G.pts<t[3]){toast('Не вистачає очок');return}
+ G.pts-=t[3];const r=run(t[0],G.s);G.smp-=r[3]?14:6;
+ fx(r);const e=$('res');e.textContent=(r[3]?'⚠️ ':'')+r[0];e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');
+ if(r[3]){const tb=$('tube');tb.classList.remove('shake');void tb.offsetWidth;tb.classList.add('shake');toast('Марний тест — зразок псується −14%')}
+ const j=document.createElement('span');j.innerHTML=`<em style="background:${t[0]=='fl'?FC[G.s.fl]||'#fff':r[1]}"></em>${t[2]}: ${r[0].replace('Утворюється ','').replace('Полум’я: ','')}`;$('jr').prepend(j);
+ hud();if(G.smp<=0)end(0,'Зразок зіпсовано');else if(G.pts<3)end(0,'Очки аналізу вичерпано')}
+function ans(k,b){
+ if(G.over)return;const w=S[k];
+ if(k==G.i){b.classList.add('ok');const sc=Math.round(G.pts+G.smp/2+G.tries*10+G.l*15);tot+=sc;hud();end(1,'+'+sc+' очок')}
+ else{G.tries--;G.pts=Math.max(0,G.pts-10);b.classList.add('x');b.disabled=1;const tb=$('tube');tb.classList.remove('shake');void tb.offsetWidth;tb.classList.add('shake');toast('Ні, це не '+w.n+' (−10 очок)');hud();if(G.tries<=0)end(0,'Спроби вичерпано')}}
+function end(win,msg){
+ G.over=1;hud();
+ setTimeout(()=>{$('eh').textContent=win?'🎉 Вірно!':'💥 Невдача';$('ep').innerHTML=(win?'':msg+'<br>')+'Це — <b>'+G.s.n+'</b> ('+G.s.f+')'+(win?'<br>'+msg:'');$('end').classList.add('on')},win?500:900)}
+nc();
+</script>
+</body></html>
